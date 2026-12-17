@@ -3,31 +3,47 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Jeepney &amp; Tricycle Rush (Tara Na!)</title>
+    <title>Jeepney &amp; Tricycle Rush (Tara Na!) — Filipino Endless Runner</title>
     <meta
       name="description"
-      content="Jeepney & Tricycle Rush (Tara Na!) — Colorful Filipino street endless runner for all ages."
+      content="Jeepney & Tricycle Rush (Tara Na!) — A colorful, all-ages Filipino street endless runner. Pick up pasahero, collect Barya, unlock iconic rides, and cruise across Philippine biomes!"
     />
+    <meta property="og:title" content="Jeepney & Tricycle Rush (Tara Na!)" />
+    <meta
+      property="og:description"
+      content="Colorful Filipino street endless runner for all ages. Dodge obstacles, pick up pasahero, and unlock Jeepneys, Tricycles, E-Jeepneys & Golden Kalesa!"
+    />
+    <meta property="og:image" content="./01_title.png" />
     <style>
       :root {
         --bg: #f8fafc;
+        --bg-alt: #eef6ff;
         --surface: #ffffff;
         --text: #0f172a;
         --muted: #475569;
         --border: #e2e8f0;
-        --accent: #1d7ed6;
-        --accent-hover: #1565b0;
+        --red: #e63946;
+        --red-dark: #c81e2c;
+        --gold: #f59e0b;
+        --gold-bright: #fbbf24;
+        --blue: #1d7ed6;
+        --blue-dark: #155fa0;
+        --green: #10b981;
+        --navy: #0f172a;
+        --shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+        --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.18);
       }
 
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0f172a;
-          --surface: #1e293b;
+          --bg: #0b1120;
+          --bg-alt: #111c33;
+          --surface: #162238;
           --text: #f1f5f9;
           --muted: #94a3b8;
-          --border: #334155;
-          --accent: #3b82f6;
-          --accent-hover: #60a5fa;
+          --border: #26354f;
+          --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+          --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.5);
         }
       }
 
@@ -35,92 +51,902 @@
         box-sizing: border-box;
       }
 
+      html {
+        scroll-behavior: smooth;
+      }
+
       body {
         margin: 0;
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 24px 16px;
         background: var(--bg);
         color: var(--text);
         font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
       }
 
-      .card {
-        max-width: 560px;
-        width: 100%;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 36px 28px;
-        text-align: center;
-        box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+      /* Jeepney stripe accent bar */
+      .jeepney-stripe {
+        height: 5px;
+        background: linear-gradient(
+          90deg,
+          var(--red) 0%,
+          var(--red) 33.3%,
+          var(--gold-bright) 33.3%,
+          var(--gold-bright) 66.6%,
+          var(--blue) 66.6%,
+          var(--blue) 100%
+        );
+      }
+
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* Navigation */
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: color-mix(in srgb, var(--surface) 88%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 64px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--text);
+        font-weight: 800;
+        font-size: 1.05rem;
+        letter-spacing: -0.01em;
+      }
+
+      .brand-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--red), var(--gold-bright));
+        box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.2);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+
+      .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        transition: color 0.15s ease;
+      }
+
+      .nav-links a:hover {
+        color: var(--text);
+      }
+
+      /* Hero */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 56px 0 68px;
+        background: radial-gradient(
+            circle at 80% 20%,
+            rgba(56, 189, 248, 0.22),
+            transparent 48%
+          ),
+          radial-gradient(circle at 15% 80%, rgba(251, 191, 36, 0.18), transparent 45%),
+          var(--bg-alt);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 44px;
+        align-items: center;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: var(--red);
+        background: rgba(230, 57, 70, 0.12);
+        border: 1px solid rgba(230, 57, 70, 0.24);
+        margin-bottom: 18px;
       }
 
       h1 {
-        margin: 0 0 8px;
-        font-size: clamp(1.6rem, 4vw, 2rem);
-        line-height: 1.2;
+        margin: 0 0 10px;
+        font-size: clamp(2.1rem, 4.8vw, 3.3rem);
+        line-height: 1.08;
+        letter-spacing: -0.025em;
       }
 
-      .subtitle {
-        margin: 0 0 24px;
+      .tagline {
+        display: inline-block;
+        color: var(--gold);
+        font-style: italic;
+        font-weight: 800;
+      }
+
+      .hero-desc {
+        margin: 0 0 28px;
+        font-size: 1.08rem;
+        color: var(--muted);
+        max-width: 540px;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 13px 22px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.98rem;
+        text-decoration: none;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        cursor: pointer;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .btn-primary {
+        background: var(--red);
+        color: #ffffff;
+        box-shadow: 0 8px 20px rgba(230, 57, 70, 0.32);
+      }
+
+      .btn-primary:hover {
+        background: var(--red-dark);
+      }
+
+      .btn-secondary {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--blue);
+        color: var(--blue);
+      }
+
+      .trust-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .pill {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--muted);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 6px 12px;
+        border-radius: 999px;
+      }
+
+      /* Hero Phone Mockup Cluster */
+      .hero-phones {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        min-height: 460px;
+      }
+
+      .phone-frame {
+        background: #0f172a;
+        border-radius: 30px;
+        padding: 10px;
+        border: 3px solid #334155;
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        transition: transform 0.25s ease;
+      }
+
+      .phone-frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 21px;
+      }
+
+      .phone-main {
+        width: 240px;
+        z-index: 2;
+        transform: rotate(-2deg);
+      }
+
+      .phone-main:hover {
+        transform: rotate(0deg) scale(1.02);
+      }
+
+      .phone-side {
+        width: 196px;
+        margin-left: -46px;
+        margin-top: 38px;
+        z-index: 1;
+        transform: rotate(5deg);
+        opacity: 0.96;
+      }
+
+      .phone-side:hover {
+        transform: rotate(2deg) scale(1.02);
+        z-index: 3;
+      }
+
+      /* Sections */
+      section {
+        padding: 68px 0;
+      }
+
+      .section-alt {
+        background: var(--bg-alt);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .section-head {
+        text-align: center;
+        max-width: 640px;
+        margin: 0 auto 40px;
+      }
+
+      .section-head h2 {
+        margin: 0 0 10px;
+        font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+        letter-spacing: -0.02em;
+      }
+
+      .section-head p {
+        margin: 0;
         color: var(--muted);
         font-size: 1rem;
       }
 
-      .actions {
+      /* Screenshots Gallery */
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+        gap: 22px;
+      }
+
+      .shot-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 12px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        cursor: pointer;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+
+      .shot-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--blue);
+      }
+
+      .shot-card img {
+        width: 100%;
+        height: auto;
+        border-radius: 12px;
+        display: block;
+        border: 1px solid var(--border);
+      }
+
+      .shot-title {
+        font-weight: 700;
+        font-size: 0.95rem;
+        margin: 2px 0 0;
+      }
+
+      .shot-cap {
+        font-size: 0.84rem;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      /* Features Grid */
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+      }
+
+      .feature-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px 22px;
+        box-shadow: var(--shadow);
+      }
+
+      .feature-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        margin-bottom: 14px;
+        background: rgba(29, 126, 214, 0.12);
+      }
+
+      .feature-card h3 {
+        margin: 0 0 8px;
+        font-size: 1.08rem;
+      }
+
+      .feature-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.93rem;
+      }
+
+      /* Vehicles Grid */
+      .vehicles-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+      }
+
+      .vehicle-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .vehicle-tag {
+        align-self: flex-start;
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: rgba(245, 158, 11, 0.16);
+        color: var(--gold);
+        margin-bottom: 4px;
+      }
+
+      .vehicle-card h3 {
+        margin: 0;
+        font-size: 1.05rem;
+      }
+
+      .vehicle-sub {
+        font-size: 0.86rem;
+        font-style: italic;
+        color: var(--muted);
+        margin: 0 0 6px;
+      }
+
+      .vehicle-card p:last-child {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      /* Legal & Support CTA */
+      .cta-box {
+        background: linear-gradient(135deg, #1d7ed6 0%, #0f172a 100%);
+        color: #ffffff;
+        border-radius: 20px;
+        padding: 38px 28px;
+        text-align: center;
+        box-shadow: var(--shadow-lg);
+      }
+
+      .cta-box h2 {
+        margin: 0 0 10px;
+        font-size: clamp(1.45rem, 3vw, 1.9rem);
+      }
+
+      .cta-box p {
+        margin: 0 auto 24px;
+        max-width: 560px;
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      .cta-actions {
         display: flex;
         flex-wrap: wrap;
         gap: 12px;
         justify-content: center;
-        margin-bottom: 24px;
       }
 
-      .btn {
-        display: inline-block;
-        padding: 12px 22px;
-        border-radius: 10px;
-        font-weight: 600;
-        text-decoration: none;
-        background: var(--accent);
+      .btn-light {
+        background: #ffffff;
+        color: #0f172a;
+      }
+
+      .btn-light:hover {
+        background: #f1f5f9;
+      }
+
+      .btn-outline-light {
+        background: rgba(255, 255, 255, 0.1);
         color: #ffffff;
-        transition: background 0.15s ease;
+        border: 1px solid rgba(255, 255, 255, 0.35);
       }
 
-      .btn:hover {
-        background: var(--accent-hover);
+      .btn-outline-light:hover {
+        background: rgba(255, 255, 255, 0.2);
       }
 
-      .btn-secondary {
-        background: transparent;
-        color: var(--accent);
-        border: 1px solid var(--border);
-      }
-
-      .btn-secondary:hover {
-        background: rgba(59, 130, 246, 0.08);
-      }
-
+      /* Footer */
       footer {
-        font-size: 0.88rem;
+        padding: 32px 0 42px;
+        border-top: 1px solid var(--border);
+        font-size: 0.9rem;
         color: var(--muted);
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+
+      .footer-links a {
+        color: var(--muted);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .footer-links a:hover {
+        color: var(--text);
+        text-decoration: underline;
+      }
+
+      /* Lightbox Modal */
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(15, 23, 42, 0.86);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .lightbox.open {
+        display: flex;
+      }
+
+      .lightbox-content {
+        position: relative;
+        max-width: 420px;
+        width: 100%;
+        text-align: center;
+      }
+
+      .lightbox-content img {
+        width: 100%;
+        max-height: 82vh;
+        object-fit: contain;
+        border-radius: 18px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      }
+
+      .lightbox-caption {
+        margin-top: 12px;
+        color: #f8fafc;
+        font-weight: 600;
+        font-size: 0.96rem;
+      }
+
+      .lightbox-close {
+        position: absolute;
+        top: -14px;
+        right: -14px;
+        width: 38px;
+        height: 38px;
+        border-radius: 999px;
+        border: none;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 1.3rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      }
+
+      @media (max-width: 860px) {
+        .hero {
+          padding: 36px 0 48px;
+        }
+        .hero-grid {
+          grid-template-columns: 1fr;
+          text-align: center;
+          gap: 32px;
+        }
+        .hero-desc {
+          margin-left: auto;
+          margin-right: auto;
+        }
+        .hero-actions,
+        .trust-pills {
+          justify-content: center;
+        }
+        .hero-phones {
+          min-height: 390px;
+        }
+        .phone-main {
+          width: 210px;
+        }
+        .phone-side {
+          width: 170px;
+          margin-left: -38px;
+        }
+      }
+
+      @media (max-width: 540px) {
+        .nav-links {
+          gap: 12px;
+          font-size: 0.84rem;
+        }
+        .phone-side {
+          display: none;
+        }
+        .phone-main {
+          width: 235px;
+          transform: none;
+        }
       }
     </style>
   </head>
   <body>
-    <main class="card">
-      <h1>Jeepney &amp; Tricycle Rush</h1>
-      <p class="subtitle">
-        <em>Tara Na!</em> &mdash; A colorful Filipino street endless runner for all ages.
-      </p>
-      <div class="actions">
-        <a class="btn" href="./privacy-policy.html">Privacy Policy</a>
-        <a class="btn btn-secondary" href="mailto:johnericdp@gmail.com">Contact Support</a>
+    <div class="jeepney-stripe" aria-hidden="true"></div>
+
+    <nav aria-label="Primary">
+      <div class="wrap nav-inner">
+        <a class="brand" href="#">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>Jeepney &amp; Tricycle Rush</span>
+        </a>
+        <div class="nav-links">
+          <a href="#screenshots">Screenshots</a>
+          <a href="#features">Features</a>
+          <a href="#vehicles">Garage</a>
+          <a href="./privacy-policy.html">Privacy Policy</a>
+          <a href="./terms-of-service.html">Terms of Service</a>
+        </div>
       </div>
-      <footer>&copy; 2026 Jeepney &amp; Tricycle Rush</footer>
+    </nav>
+
+    <header class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">All-Ages Pinoy Endless Runner &middot; Android &amp; iOS</span>
+          <h1>
+            Jeepney &amp; Tricycle Rush
+            <span class="tagline">Tara Na!</span>
+          </h1>
+          <p class="hero-desc">
+            Hit the colorful streets of the Philippines! Swipe across 3 lively lanes, jump over
+            speed bumps and puddles, pick up <em>pasahero</em>, collect <em>Barya</em>, and unlock
+            iconic rides from the Classic Sarao Jeepney to the Golden Kalesa.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#screenshots">See Gameplay</a>
+            <a class="btn btn-secondary" href="mailto:johnericdp@gmail.com">Contact Support</a>
+          </div>
+          <div class="trust-pills">
+            <span class="pill">&#10084;&#65039; 3-Heart Forgiving Runs</span>
+            <span class="pill">&#128244; Plays Offline</span>
+            <span class="pill">&#128274; No Account Required</span>
+          </div>
+        </div>
+
+        <div class="hero-phones" aria-label="Game preview screenshots">
+          <div class="phone-frame phone-main">
+            <img
+              src="./01_title.png"
+              alt="Jeepney and Tricycle Rush title screen featuring the Classic Sarao Jeepney"
+            />
+          </div>
+          <div class="phone-frame phone-side">
+            <img
+              src="./04_gameplay_action.png"
+              alt="In-game 3-lane highway action in Barangay Morning biome"
+            />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="screenshots">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Inside the Game</h2>
+            <p>
+              Tap any screenshot to view it full-size. Designed for crisp, smooth 60 FPS portrait
+              play on mobile devices.
+            </p>
+          </div>
+
+          <div class="gallery-grid">
+            <figure
+              class="shot-card"
+              data-src="./01_title.png"
+              data-caption="Title Screen — Pick your ride and hit Tara Na!"
+            >
+              <img src="./01_title.png" alt="Title screen" loading="lazy" />
+              <figcaption>
+                <p class="shot-title">Title Screen</p>
+                <p class="shot-cap">Pick your ride and jump straight into the street rush.</p>
+              </figcaption>
+            </figure>
+
+            <figure
+              class="shot-card"
+              data-src="./04_gameplay_action.png"
+              data-caption="3-Lane Street Rush — Dodge cones, humps, and karitons while collecting Barya"
+            >
+              <img src="./04_gameplay_action.png" alt="Gameplay action" loading="lazy" />
+              <figcaption>
+                <p class="shot-title">3-Lane Street Rush</p>
+                <p class="shot-cap">Weave past cones, humps, and karitons to grab Barya.</p>
+              </figcaption>
+            </figure>
+
+            <figure
+              class="shot-card"
+              data-src="./03_lane_and_jump.png"
+              data-caption="Talon! Jump Controls — Swipe up or tap Talon to leap over obstacles"
+            >
+              <img src="./03_lane_and_jump.png" alt="Jumping over obstacles" loading="lazy" />
+              <figcaption>
+                <p class="shot-title">Talon! Jump Action</p>
+                <p class="shot-cap">Responsive swipe &amp; tap controls built for mobile play.</p>
+              </figcaption>
+            </figure>
+
+            <figure
+              class="shot-card"
+              data-src="./07_garage.png"
+              data-caption="Garahe (Garage) — Unlock Jeepneys, Tricycles, E-Jeepneys & Golden Kalesa"
+            >
+              <img src="./07_garage.png" alt="Garage vehicle shop" loading="lazy" />
+              <figcaption>
+                <p class="shot-title">Garahe (Garage)</p>
+                <p class="shot-cap">Unlock rides with Barya — each with unique perks.</p>
+              </figcaption>
+            </figure>
+
+            <figure
+              class="shot-card"
+              data-src="./06_gameover.png"
+              data-caption="Round Summary — Track distance, Barya, pasahero & new high scores"
+            >
+              <img src="./06_gameover.png" alt="Round summary screen" loading="lazy" />
+              <figcaption>
+                <p class="shot-title">Round Summary</p>
+                <p class="shot-cap">Celebrate new records, distance, Barya &amp; pasahero.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section-alt">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Built for Joyful Street Runs</h2>
+            <p>
+              Every detail celebrates everyday Filipino street culture with fair, family-friendly
+              arcade gameplay.
+            </p>
+          </div>
+
+          <div class="features-grid">
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">&#128587;</div>
+              <h3>Sakayan &amp; Babaan</h3>
+              <p>
+                Spot waiting <em>pasahero</em> waving <em>&ldquo;Sakay na!&rdquo;</em> and drop them
+                off safely at the <em>Babaan</em> zone for bonus points and extra <em>Barya</em>.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">&#127847;</div>
+              <h3>Pinoy Power-Ups</h3>
+              <p>
+                Grab <strong>Halo-Halo</strong> for a rainbow invincibility boost,
+                <strong>Batobalani</strong> to magnetize coins across all lanes, and
+                <strong>Sampaguita</strong> for a 2x score multiplier.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">&#127751;</div>
+              <h3>4 Vibrant Biomes</h3>
+              <p>
+                Journey seamlessly from <strong>Barangay Morning</strong> through
+                <strong>Palengke Street</strong> and <strong>Manila Sunset</strong> into a festive
+                <strong>Fiesta Night</strong> lit with glowing <em>banderitas</em>.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">&#11088;</div>
+              <h3>Fair &amp; All-Ages</h3>
+              <p>
+                3-heart health with brief invulnerability frames, no loot boxes, and every vehicle
+                is earnable with in-game <em>Barya</em>—plus an optional one-time PRO Pass.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="vehicles">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Choose Your Ride in the Garahe</h2>
+            <p>Earn <em>Barya</em> on every run to unlock new vehicles, each with its own feel.</p>
+          </div>
+
+          <div class="vehicles-grid">
+            <article class="vehicle-card">
+              <span class="vehicle-tag">Free Starter</span>
+              <h3>Classic Sarao Jeepney</h3>
+              <p class="vehicle-sub">Klasikong Dyipni</p>
+              <p>Balanced handling with iconic chrome details and vibrant Pinoy street stripes.</p>
+            </article>
+
+            <article class="vehicle-card">
+              <span class="vehicle-tag">50 Barya</span>
+              <h3>Colorful Tricycle</h3>
+              <p class="vehicle-sub">Makulay na Traysikel</p>
+              <p>Narrower hitbox and zippy lane switches for weaving through tight traffic.</p>
+            </article>
+
+            <article class="vehicle-card">
+              <span class="vehicle-tag">150 Barya</span>
+              <h3>Modern E-Jeepney</h3>
+              <p class="vehicle-sub">Modernong E-Dyip</p>
+              <p>Clean electric ride equipped with a wider coin-pickup magnet radius.</p>
+            </article>
+
+            <article class="vehicle-card">
+              <span class="vehicle-tag">300 Barya</span>
+              <h3>Golden Kalesa</h3>
+              <p class="vehicle-sub">Gintong Kalesa</p>
+              <p>Dazzling sparkle trail plus bonus score for every <em>pasahero</em> served.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-alt">
+        <div class="wrap">
+          <div class="cta-box">
+            <h2>Questions, Feedback, or Legal Info?</h2>
+            <p>
+              We value player privacy and transparent terms. Read our policies or reach out anytime
+              for support.
+            </p>
+            <div class="cta-actions">
+              <a class="btn btn-light" href="./privacy-policy.html">Privacy Policy</a>
+              <a class="btn btn-outline-light" href="./terms-of-service.html">Terms of Service</a>
+              <a class="btn btn-outline-light" href="mailto:johnericdp@gmail.com"
+                >johnericdp@gmail.com</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
+
+    <footer>
+      <div class="wrap footer-inner">
+        <div>&copy; 2026 Jeepney &amp; Tricycle Rush (<code>com.jeepneyrush.app</code>)</div>
+        <div class="footer-links">
+          <a href="./privacy-policy.html">Privacy Policy</a>
+          <a href="./terms-of-service.html">Terms of Service</a>
+          <a href="mailto:johnericdp@gmail.com">Support</a>
+        </div>
+      </div>
+    </footer>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+      <div class="lightbox-content">
+        <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close">
+          &times;
+        </button>
+        <img id="lightbox-img" src="" alt="" />
+        <div class="lightbox-caption" id="lightbox-caption"></div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var lightbox = document.getElementById('lightbox');
+        var lbImg = document.getElementById('lightbox-img');
+        var lbCaption = document.getElementById('lightbox-caption');
+        var lbClose = document.getElementById('lightbox-close');
+        var cards = document.querySelectorAll('.shot-card');
+
+        function closeLightbox() {
+          lightbox.classList.remove('open');
+          lbImg.src = '';
+        }
+
+        cards.forEach(function (card) {
+          card.addEventListener('click', function () {
+            lbImg.src = card.getAttribute('data-src') || '';
+            lbImg.alt = card.getAttribute('data-caption') || 'Game screenshot';
+            lbCaption.textContent = card.getAttribute('data-caption') || '';
+            lightbox.classList.add('open');
+          });
+        });
+
+        lbClose.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', function (e) {
+          if (e.target === lightbox) closeLightbox();
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') closeLightbox();
+        });
+      })();
+    </script>
   </body>
 </html>
